@@ -21,6 +21,11 @@ on:
         required: false
         type: string
         default: ''
+      tracker_refresh_minutes:
+        description: 'Tracker auto-refresh minutes (e.g. 5 ya 10) - OFF karne ke liye 0 likhein'
+        required: false
+        type: string
+        default: '0'
       banner_text:
         description: 'Top yellow banner ka text (khali chhodein to banner nahi lagega)'
         required: false
@@ -89,6 +94,7 @@ jobs:
           PLATFORM: ${{ github.event.inputs.platform }}
           IMAGE_URLS: ${{ github.event.inputs.image_urls }}
           TRACKER_URL: ${{ github.event.inputs.tracker_url }}
+          TRACKER_REFRESH_MINUTES: ${{ github.event.inputs.tracker_refresh_minutes }}
           BANNER_TEXT: ${{ github.event.inputs.banner_text }}
           AUDIO_NUMBER: ${{ github.event.inputs.audio_number }}
           FACEBOOK_KEY: ${{ github.event.inputs.facebook_stream_key || secrets.FACEBOOK_STREAM_KEY }}
@@ -96,3 +102,118 @@ jobs:
           SECONDS_PER_IMAGE: ${{ github.event.inputs.seconds_per_image }}
           DURATION_HOURS: ${{ github.event.inputs.duration_hours }}
         run: node stream.js
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+# name: Live Image Broadcaster
+
+# on:
+#   workflow_dispatch:
+#     inputs:
+#       platform:
+#         description: 'Kahan live jana hai?'
+#         required: true
+#         type: choice
+#         options:
+#           - facebook
+#           - youtube
+#           - both
+#         default: 'facebook'
+#       image_urls:
+#         description: 'Image link (comma se alag karein, e.g. https://pomf2.lain.la/f/7t8cfmnd.png)'
+#         required: true
+#         type: string
+#       tracker_url:
+#         description: 'Live 2D Tracker link (khali chhodein agar sirf image stream karni ho)'
+#         required: false
+#         type: string
+#         default: ''
+#       banner_text:
+#         description: 'Top yellow banner ka text (khali chhodein to banner nahi lagega)'
+#         required: false
+#         type: string
+#         default: 'Guys Look Carefully'
+#       audio_number:
+#         description: 'aud_haha folder se Audio ka number likhein (e.g. 1, 2, 3) - silent ke liye 0'
+#         required: false
+#         type: string
+#         default: '1'
+#       facebook_stream_key:
+#         description: 'Facebook Stream Key (facebook / both ke liye)'
+#         required: false
+#         type: string
+#       youtube_stream_key:
+#         description: 'YouTube Stream Key (youtube / both ke liye)'
+#         required: false
+#         type: string
+#       seconds_per_image:
+#         description: 'Har image kitne second dikhani hai (sirf image mode mein)'
+#         required: true
+#         type: string
+#         default: '5'
+#       duration_hours:
+#         description: 'Kitne ghante chalana hai (max 5.8). Misal: 1, 2.5, 4'
+#         required: true
+#         type: string
+#         default: '1'
+
+# permissions:
+#   contents: read
+
+# jobs:
+#   stream:
+#     runs-on: ubuntu-latest
+#     timeout-minutes: 360
+
+#     steps:
+#       - name: Get Code
+#         uses: actions/checkout@v4
+
+#       - name: Stream keys ko logs mein chupao
+#         run: |
+#           for name in facebook_stream_key youtube_stream_key; do
+#             key=$(jq -r --arg n "$name" '.inputs[$n] // ""' "$GITHUB_EVENT_PATH")
+#             if [ -n "$key" ]; then echo "::add-mask::$key"; fi
+#           done
+
+#       - name: Setup Node.js
+#         uses: actions/setup-node@v4
+#         with:
+#           node-version: '20'
+
+#       - name: Install FFmpeg, Xvfb & Font
+#         run: |
+#           sudo apt-get update
+#           sudo apt-get install -y ffmpeg xvfb fonts-dejavu-core
+
+#       - name: Install Puppeteer & Chrome
+#         run: |
+#           npm install puppeteer
+#           npx puppeteer browsers install chrome --install-deps
+
+#       - name: Broadcast
+#         env:
+#           PLATFORM: ${{ github.event.inputs.platform }}
+#           IMAGE_URLS: ${{ github.event.inputs.image_urls }}
+#           TRACKER_URL: ${{ github.event.inputs.tracker_url }}
+#           BANNER_TEXT: ${{ github.event.inputs.banner_text }}
+#           AUDIO_NUMBER: ${{ github.event.inputs.audio_number }}
+#           FACEBOOK_KEY: ${{ github.event.inputs.facebook_stream_key || secrets.FACEBOOK_STREAM_KEY }}
+#           YOUTUBE_KEY: ${{ github.event.inputs.youtube_stream_key || secrets.YOUTUBE_STREAM_KEY }}
+#           SECONDS_PER_IMAGE: ${{ github.event.inputs.seconds_per_image }}
+#           DURATION_HOURS: ${{ github.event.inputs.duration_hours }}
+#         run: node stream.js
