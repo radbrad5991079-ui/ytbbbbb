@@ -131,9 +131,16 @@ async function prepareImages() {
                 }
 
                 const frame = `frames/frame_${String(count + 1).padStart(3, '0')}.png`;
+                const rightX = TRACKER_X + TRACKER_W; // 820
+                const rightW = 1280 - rightX;         // 460
+                const rightH = 720 - BANNER_H;        // 540
+                const vfFilter = TRACKER_URL
+                    ? `scale=${rightW}:${rightH}:force_original_aspect_ratio=decrease,pad=1280:720:${rightX}+(${rightW}-iw)/2:${BANNER_H}+(${rightH}-ih)/2:black,format=rgb24`
+                    : 'scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2:black,format=rgb24';
+
                 execFileSync('ffmpeg', [
                     '-y', '-loglevel', 'error', '-i', source,
-                    '-vf', 'scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2:black,format=rgb24',
+                    '-vf', vfFilter,
                     '-frames:v', '1', frame
                 ], { stdio: 'inherit' });
 
